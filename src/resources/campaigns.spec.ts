@@ -8,7 +8,7 @@ const mock = (data: unknown, status = 200) =>
   vi.fn().mockResolvedValue({ ok: status >= 200 && status < 300, status, statusText: 'OK', json: () => Promise.resolve(data) });
 const fetchCalls = () => (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls;
 
-const CAMPAIGN = { id: 'cmp_1', name: 'Test', status: 'draft', templateId: 'tpl_1', audienceId: 'aud_1', fromName: 'Acme', fromEmail: 'a@b.com', subjectA: 'Hello', subjectB: null, scheduledAt: null, sentAt: null, stats: {}, createdAt: '' };
+const CAMPAIGN = { id: 'cmp_1', name: 'Test', status: 'draft', templateId: 'tpl_1', audienceId: 'aud_1', fromName: 'Acme', fromEmail: 'a@b.com', replyTo: null, subjectA: 'Hello', subjectB: null, scheduledAt: null, sentAt: null, stats: {}, createdAt: '' };
 
 describe('CampaignsResource', () => {
   let tratto: Tratto;
@@ -22,6 +22,33 @@ describe('CampaignsResource', () => {
     expect(url).toBe(`${BASE}/v1/campaigns`);
     expect(init.method).toBe('POST');
     expect(result).toEqual({ id: 'cmp_1' });
+  });
+
+  it('create() sends replyTo in the POST body', async () => {
+    vi.stubGlobal('fetch', mock({ data: { id: 'cmp_1' } }));
+    await tratto.campaigns.create({ name: 'Test', templateId: 'tpl_1', audienceId: 'aud_1', fromName: 'Acme', fromEmail: 'a@b.com', replyTo: 'support@b.com', subjectA: 'Hi' });
+    const [, init] = fetchCalls()[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toMatchObject({ replyTo: 'support@b.com' });
+  });
+
+  it('update() PATCHes /v1/campaigns/:id and returns the campaign with replyTo', async () => {
+    vi.stubGlobal('fetch', mock({ data: { ...CAMPAIGN, replyTo: 'support@b.com' } }));
+    const campaign = await tratto.campaigns.update('cmp_1', { replyTo: 'support@b.com' });
+    const [url, init] = fetchCalls()[0] as [string, RequestInit];
+    expect(url).toBe(`${BASE}/v1/campaigns/cmp_1`);
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(init.body as string)).toEqual({ replyTo: 'support@b.com' });
+    // Typed read, no cast: fails typecheck if replyTo leaves Campaign.
+    const replyTo: string | null = campaign.replyTo;
+    expect(replyTo).toBe('support@b.com');
+  });
+
+  it('update() sends replyTo: null to remove it', async () => {
+    vi.stubGlobal('fetch', mock({ data: CAMPAIGN }));
+    const campaign = await tratto.campaigns.update('cmp_1', { replyTo: null });
+    const [, init] = fetchCalls()[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string)).toEqual({ replyTo: null });
+    expect(campaign.replyTo).toBeNull();
   });
 
   it('list() GETs /v1/campaigns with status filter', async () => {

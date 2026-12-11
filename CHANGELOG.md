@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0
+
+- `campaigns.create` accepts `replyTo`, the Reply-To address of every email
+  of the campaign (#90).
+- New `campaigns.update(id, params)`: edits a `draft` campaign (`PATCH
+  /v1/campaigns/:id`) and returns the updated `Campaign`. `replyTo` takes
+  `string | null`; `null` removes it (#90).
+- Types: `Campaign.replyTo`, `string | null` (#90).
+
 ## 1.9.0
 
 - Types: `EmailEvent.recipient`, the address that bounced or complained.

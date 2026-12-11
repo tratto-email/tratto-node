@@ -374,8 +374,12 @@ const { id } = await tratto.campaigns.create({
   audienceId: 'aud_abc123',
   fromName: 'Acme',
   fromEmail: 'news@mail.acme.com',
+  replyTo: 'support@acme.com', // optional
   subjectA: 'Our June update',
 });
+
+// Edit a draft (409 on any other status); replyTo: null removes the Reply-To
+const campaign = await tratto.campaigns.update(id, { replyTo: null });
 
 // Send immediately
 const { status } = await tratto.campaigns.send(id);
@@ -403,8 +407,8 @@ await tratto.campaigns.pause(id);
 // side; resumable; typed from @tratto/email 1.8.0), 'template_unsafe'
 // (the template failed HTML sanitization; fix it before resuming), or null
 // when it was paused by hand.
-const campaign = await tratto.campaigns.get(id);
-if (campaign.pausedReason === 'bounce_rate') {
+const paused = await tratto.campaigns.get(id);
+if (paused.pausedReason === 'bounce_rate') {
   console.log('Stopped: too many bounces. Clean the list before resuming.');
 }
 

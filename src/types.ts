@@ -315,6 +315,8 @@ export interface Campaign {
   audienceId: string;
   fromName: string;
   fromEmail: string;
+  /** Reply-To address of every email of the campaign, `null` when none. */
+  replyTo: string | null;
   subjectA: string;
   subjectB: string | null;
   scheduledAt: string | null;
@@ -349,8 +351,31 @@ export interface CreateCampaignParams {
   audienceId: string;
   fromName: string;
   fromEmail: string;
+  /** Reply-To address of every email of the campaign. */
+  replyTo?: string;
   subjectA: string;
   subjectB?: string;
+}
+
+/**
+ * Edit a `draft` campaign (any other status answers 409). Send only the
+ * fields to change; an empty object answers 422.
+ */
+export interface UpdateCampaignParams {
+  name?: string;
+  templateId?: string;
+  html?: string;
+  /** New markdown for an emailmd campaign. Mutually exclusive with `html`. */
+  markdown?: string;
+  /** `null` targets every contact in the workspace. */
+  audienceId?: string | null;
+  fromName?: string;
+  fromEmail?: string;
+  /** `null` removes the Reply-To. Not re-resolved when `fromEmail` changes. */
+  replyTo?: string | null;
+  subjectA?: string;
+  /** `null` removes the B variant (no A/B test). */
+  subjectB?: string | null;
 }
 
 export interface ListCampaignsParams {

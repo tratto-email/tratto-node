@@ -3,6 +3,7 @@ import type {
   Campaign,
   CampaignStatsDetail,
   CreateCampaignParams,
+  UpdateCampaignParams,
   ListCampaignsParams,
   SendCampaignParams,
   PaginatedResponse,
@@ -11,6 +12,10 @@ import type {
 export class CampaignsResource extends BaseResource {
   create(params: CreateCampaignParams): Promise<{ id: string }> {
     return this.fetchData<{ id: string }>('POST', '/v1/campaigns', { body: params });
+  }
+
+  update(id: string, params: UpdateCampaignParams): Promise<Campaign> {
+    return this.fetchData<Campaign>('PATCH', path`/v1/campaigns/${id}`, { body: params });
   }
 
   list(params?: ListCampaignsParams): Promise<PaginatedResponse<Campaign>> {

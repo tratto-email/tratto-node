@@ -43,6 +43,7 @@ export type {
   Campaign,
   CampaignStatsDetail,
   CreateCampaignParams,
+  UpdateCampaignParams,
   ListCampaignsParams,
   SendCampaignParams,
   // Templates

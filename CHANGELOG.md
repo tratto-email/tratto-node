@@ -2,11 +2,12 @@
 
 ## 1.10.0
 
-- `campaigns.update(id, params)`: edit a `draft` campaign (`PATCH
-  /v1/campaigns/:id`), returns the updated `Campaign`.
-- `replyTo` on campaigns: optional on `campaigns.create`, `string | null` on
-  `campaigns.update` (`null` removes it), and `Campaign.replyTo: string | null`
-  in responses. Requires the API release that ships tratto-api#415 (#90).
+- `campaigns.create` accepts `replyTo`, the Reply-To address of every email
+  of the campaign (#90).
+- New `campaigns.update(id, params)`: edits a `draft` campaign (`PATCH
+  /v1/campaigns/:id`) and returns the updated `Campaign`. `replyTo` takes
+  `string | null`; `null` removes it (#90).
+- Types: `Campaign.replyTo`, `string | null` (#90).
 
 ## 1.9.0
 
